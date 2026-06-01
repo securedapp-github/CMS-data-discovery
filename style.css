@@ -732,6 +732,64 @@ tr:last-child td {
   }
 }
 
+/* Table Controls (Search and Filter) - Added for premium search & severity filters */
+.table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  animation: fadeIn 0.5s ease-out backwards;
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 280px;
+}
+
+.search-box input {
+  width: 100%;
+  padding-left: 2.75rem;
+}
+
+.search-icon {
+  position: absolute;
+  left: 1.1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.filter-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.filter-icon {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.filter-box select {
+  padding: 0.875rem 1.5rem 0.875rem 1rem;
+  min-width: 200px;
+}
+
+[data-theme="light"] .table-controls {
+  background: rgba(0, 0, 0, 0.02);
+}
+
 [hidden] {
   display: none !important;
 }

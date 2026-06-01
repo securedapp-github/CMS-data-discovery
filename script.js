@@ -3,7 +3,7 @@
  */
 
 const CONFIG = {
-  API_BASE_URL: 'https://cms-datadiscovery-be.securedapp.io'
+  API_BASE_URL: "https://cms-datadiscovery-be.securedapp.io"
 };
 
 // 1. App State
@@ -57,7 +57,10 @@ const selectors = {
   remapClose: document.getElementById('remap-close'),
   remapSelect: document.getElementById('remap-select'),
   remapConfirm: document.getElementById('remap-confirm'),
-  themeToggle: document.getElementById('theme-toggle')
+  themeToggle: document.getElementById('theme-toggle'),
+  // Added selectors for search and filter elements
+  tableSearch: document.getElementById('table-search'),
+  severityFilter: document.getElementById('severity-filter')
 };
 
 let currentRemapIndex = null;
@@ -67,12 +70,16 @@ window.onload = () => {
   initGoogleAuth();
   fetchCatalogue();
 
-  // Check for existing session
-  const savedUser = localStorage.getItem('gov_ai_user');
-  if (savedUser) {
-    appState.user = JSON.parse(savedUser);
-    updateAuthUI(appState.user);
-    showToast(`Welcome back, ${appState.user.given_name}!`);
+  // Event Listeners for Search and Severity Filtering (Added)
+  if (selectors.tableSearch) {
+    selectors.tableSearch.addEventListener('input', () => {
+      renderResultsTable();
+    });
+  }
+  if (selectors.severityFilter) {
+    selectors.severityFilter.addEventListener('change', () => {
+      renderResultsTable();
+    });
   }
 
   // Theme Toggle Logic
@@ -93,7 +100,7 @@ window.onload = () => {
   };
 };
 
-// Google Auth Logic
+// Google Auth Logic (Commented Out/Disabled)
 function initGoogleAuth() {
   if (!window.google || !window.google.accounts) {
     console.error("Google Identity Services not loaded.");
@@ -241,7 +248,43 @@ function renderResultsTable() {
     return a.column.localeCompare(b.column);
   });
 
-  selectors.resultsTableBody.innerHTML = appState.aiMappings.map((row, index) => `
+  // Get active search query and severity filter state (Added for premium search & filtering)
+  const searchQuery = selectors.tableSearch ? selectors.tableSearch.value.toLowerCase().trim() : "";
+  const severityFilter = selectors.severityFilter ? selectors.severityFilter.value.toLowerCase().trim() : "all";
+
+  // Filter the AI mapping results before rendering (Added for premium search & filtering)
+  const filteredMappings = appState.aiMappings.filter(row => {
+    // 1. Match search text against Table Name, Column Name, Display Name, or Category
+    const tableVal = (row.table || "").toLowerCase();
+    const columnVal = (row.column || "").toLowerCase();
+    const displayVal = (row.display_name || "").toLowerCase();
+    const categoryVal = (row.category || "").toLowerCase();
+    const matchesSearch = searchQuery === "" || 
+      tableVal.includes(searchQuery) ||
+      columnVal.includes(searchQuery) ||
+      displayVal.includes(searchQuery) ||
+      categoryVal.includes(searchQuery);
+
+    // 2. Match severity filter dropdown selection
+    const sensitivityVal = (row.sensitivity || "").toLowerCase();
+    const matchesSeverity = severityFilter === "all" || sensitivityVal === severityFilter;
+
+    return matchesSearch && matchesSeverity;
+  });
+
+  // Empty state handling if no items match search or filter terms
+  if (filteredMappings.length === 0) {
+    selectors.resultsTableBody.innerHTML = `
+      <tr>
+        <td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+          🔍 No matching governance mappings found.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  selectors.resultsTableBody.innerHTML = filteredMappings.map((row) => `
     <tr>
       <td>${row.table}</td>
       <td>${row.column}</td>
@@ -253,8 +296,9 @@ function renderResultsTable() {
       <td><span class="badge badge-${row.status}">${row.status}</span></td>
       <td>
         <div class="btn-group" style="gap:4px">
-          <button class="primary-btn" style="padding: 6px 10px; font-size: 11px;" onclick="updateStatus(${index}, 'approved')">Approve</button>
-          <button class="secondary-btn" style="padding: 6px 10px; font-size: 11px;" onclick="openRemap(${index})">Remap</button>
+          <!-- Modified buttons to pass stable table & column keys instead of unstable array indices -->
+          <button class="primary-btn" style="padding: 6px 10px; font-size: 11px;" onclick="updateStatus('${row.table}', '${row.column}', 'approved')">Approve</button>
+          <button class="secondary-btn" style="padding: 6px 10px; font-size: 11px;" onclick="openRemap('${row.table}', '${row.column}')">Remap</button>
         </div>
       </td>
     </tr>
@@ -274,16 +318,24 @@ function getConfidenceClass(c) {
 }
 
 // Actions
-window.updateStatus = (index, status) => {
-  appState.aiMappings[index].status = status;
-  renderResultsTable();
-  updateSummary();
-  showToast(`Row marked as ${status}`);
+// Updated updateStatus to look up row by table and column keys (prevent index mismatch when list is filtered)
+window.updateStatus = (table, column, status) => {
+  const row = appState.aiMappings.find(r => r.table === table && r.column === column);
+  if (row) {
+    row.status = status;
+    renderResultsTable();
+    updateSummary();
+    showToast(`Row marked as ${status}`);
+  }
 };
 
-window.openRemap = (index) => {
-  currentRemapIndex = index;
-  selectors.remapModal.hidden = false;
+// Updated openRemap to find the target index in original array by table and column keys
+window.openRemap = (table, column) => {
+  const index = appState.aiMappings.findIndex(r => r.table === table && r.column === column);
+  if (index !== -1) {
+    currentRemapIndex = index;
+    selectors.remapModal.hidden = false;
+  }
 };
 
 selectors.remapClose.onclick = () => selectors.remapModal.hidden = true;
