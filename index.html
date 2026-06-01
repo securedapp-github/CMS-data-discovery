@@ -18,7 +18,7 @@
       <div class="login-logo">
         <img src="cms.png" alt="Secure CMS Logo" />
       </div>
-      <!-- <h2>Secure CMS</h2> -->
+      <h2>Secure CMS</h2>
       <h3>Data Discovery Portal</h3>
       <p>Please sign in with your corporate account to continue.</p>
       <div id="google-login-btn"></div>
@@ -30,7 +30,7 @@
     <header class="header">
       <div class="logo-area">
         <img src="cms.png" alt="Secure CMS Logo" class="header-logo" />
-        <h3>Data Governance Portal</h3>
+        <h3>Data Discovery Portal</h3>
       </div>
       <div id="user-profile" class="user-profile">
         <button id="theme-toggle" class="theme-toggle" title="Toggle Theme">🌓</button>
@@ -107,8 +107,25 @@
       <!-- Section 4: AI Mapping Results -->
       <section class="card" id="ai-results">
         <div class="card-header" onclick="toggleSection('results-table-wrapper')">
-          <h2><span>04</span> AI Governance Mapping</h2>
+          <h2><span>04</span> AI Classification Mapping</h2>
           <span class="toggle-icon">▼</span>
+        </div>
+        <!-- Added search & filter controls for premium UX -->
+        <div class="table-controls" id="table-controls-wrapper">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="table-search" placeholder="Search tables, columns, or suggested entities..." />
+          </div>
+          <div class="filter-box">
+            <span class="filter-icon">🛡️ Severity:</span>
+            <select id="severity-filter">
+              <option value="all">All Sensitivities</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
         </div>
         <div class="table-wrapper" id="results-table-wrapper">
           <table id="results-table">
@@ -130,7 +147,7 @@
         </div>
       </section>
 
-      <!-- Section 6: Governance Summary -->
+      <!-- Section 5: Discovery Summary -->
       <section class="card" id="summary-cards">
         <div class="card-title-group">
           <h2><span>05</span> Mapping Insights</h2>
@@ -144,7 +161,7 @@
       <!-- Section 7: Download Buttons -->
       <section class="card" id="download-section">
         <div class="card-title-group">
-          <h2><span>06</span> Export Governance Map</h2>
+          <h2><span>06</span> Export Discovery Map</h2>
           <p class="subtitle">Generate portable mapping files for integration.</p>
         </div>
         <div class="btn-group">
